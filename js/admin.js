@@ -3,6 +3,8 @@ import { el, sb, boot, NAV, toast, empty, timeAgo, bar } from './core.js';
 import { terminalView } from './terminal.js';
 import { roadmapEditor } from './editor.js';
 import { roadmapsView } from './roadmaps.js';
+import { membersView } from './members.js';
+import { adminResearchHome, adminResearchView } from './admin-research.js';
 import { reviewView } from './review.js';
 import { probationersView } from './probationers.js';
 
@@ -65,7 +67,7 @@ async function overview(main, profile) {
     el('div', { class: 'grid' }, runs, q)));
 }
 
-const routes = { '#/': overview, '#/roadmaps': (main) => roadmapsView(main), '#/roadmaps/*': roadmapEditor, '#/terminal': (main) => terminalView(main), '#/review': (main) => reviewView(main), '#/probationers': (main, p) => probationersView(main, p) };
-NAV.admin.splice(1, 0, ['#/roadmaps', 'Roadmaps', 'route']);
+const routes = { '#/': overview, '#/roadmaps': (main) => roadmapsView(main), '#/roadmaps/*': roadmapEditor, '#/research': adminResearchHome, '#/research/*': adminResearchView, '#/members': membersView, '#/terminal': (main) => terminalView(main), '#/review': (main) => reviewView(main), '#/probationers': (main, p) => probationersView(main, p) };
+NAV.admin.splice(1, 0, ['#/roadmaps', 'Roadmaps', 'route'], ['#/research', 'Research', 'flask'], ['#/members', 'Members', 'users']);
 NAV.admin = NAV.admin.filter(([href]) => routes[href]);   // hide pages that are not built yet
 boot(document.getElementById('app'), { role: 'admin', routes });

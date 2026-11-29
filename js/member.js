@@ -1,6 +1,8 @@
 // member.js: member app entry. Dashboard, journey, leaderboard, profile. Activity workspace lives in workspace.js.
 import { el, sb, boot, NAV, toast, empty, ring, bar, timeAgo, setTopbar, icon } from './core.js';
 import { prepareAvatar } from './image.js';
+import { membersView } from './members.js';
+import { researchHome, researchView } from './research.js';
 import { loadJourney } from './data.js';
 import { activityView } from './workspace.js';
 
@@ -89,7 +91,7 @@ async function notifications(main) {
 setTopbar((me, route) => {
   const dot = el('i', { class: 'dot', hidden: true });
   sb.from('notifications').select('id', { count: 'exact', head: true }).eq('read', false).then(r => { if (r.count) dot.hidden = false; });
-  const names = { '#/': 'Workspace', '#/leaderboard': 'Leaderboard', '#/profile': 'Profile', '#/notifications': 'Notifications' };
+  const names = { '#/': 'Workspace', '#/leaderboard': 'Leaderboard', '#/profile': 'Profile', '#/notifications': 'Notifications', '#/research': 'Research', '#/members': 'Members' };
   const pic = photoUrl(me.avatar_url);
   return el('header', { class: 'topbar' }, el('span', { class: 'mono' }, 'Software Circle / ', el('b', {}, names[route] || 'Roadmap')),
     el('div', { class: 'row', style: { marginLeft: 'auto', gap: '14px' } },
@@ -159,8 +161,9 @@ async function profile(main, me) {
     detailsForm(me, { onboarding: false })));
 }
 
-const routes = { '#/': dashboard, '#/roadmap/*': roadmapView, '#/journey/*': activityView, '#/notifications': notifications, '#/leaderboard': leaderboard, '#/profile': profile };
+const routes = { '#/': dashboard, '#/roadmap/*': roadmapView, '#/journey/*': activityView, '#/research': researchHome, '#/research/*': researchView, '#/members': membersView, '#/notifications': notifications, '#/leaderboard': leaderboard, '#/profile': profile };
 // Members must finish onboarding before any screen opens. Admins are exempt.
 for (const k of Object.keys(routes)) { const fn = routes[k]; routes[k] = (main, me, hash) => (me.onboarded_at || me.role === 'admin') ? fn(main, me, hash) : onboarding(main, me); }
+NAV.member.splice(1, 0, ['#/research', 'Research', 'flask'], ['#/members', 'Members', 'users']);
 NAV.member = NAV.member.filter(([h]) => routes[h]);   // hide pages that are not built yet (Team comes later)
 boot(document.getElementById('app'), { role: 'member', routes });
